@@ -16,5 +16,11 @@ public interface IAccountMapper {
     @Mapping(target = "transactions", ignore = true)
     public Account toEntity(AccountRequestDTO accountRequestDTO);
 
+    @Mapping(target = "id", source = "id")
+    @Mapping(target = "name", source = "name")
+    @Mapping(target = "type", source = "type")
+    @Mapping(target = "balance", source = "balance")
+    @Mapping(target = "currency", source = "currency")
+    @Mapping(target = "createdAt", source = "createdAt")
     public AccountResponseDTO toResponse(Account account);
 }
