@@ -64,7 +64,7 @@ public class SecurityConfig {
                     .requestMatchers(HttpMethod.GET, "/api/accounts/**", "/api/categories/**", "/api/transactions/**")
                         .hasAuthority("TRANSACTION_READ")
                     .requestMatchers("/api/accounts/**", "/api/categories/**", "/api/transactions/**")
-                        .hasAuthority("TRANSACTION_WRITE")
+                        .hasAuthority("TRANSACTION_WRITE") 
 
                     .anyRequest().authenticated())
 
