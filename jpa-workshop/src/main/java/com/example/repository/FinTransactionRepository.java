@@ -10,4 +10,6 @@ import org.springframework.stereotype.Repository;
 public interface FinTransactionRepository extends JpaRepository<FinTransaction, Long> {
 
     List<FinTransaction> findByAccountUserIdAndTransactionDateBetween(Long userId, LocalDate from, LocalDate to);
+    List<FinTransaction> findByAccountUserId(Long userId);
+    
 }
