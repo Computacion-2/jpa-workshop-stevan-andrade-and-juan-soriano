@@ -1,9 +1,12 @@
 package com.example.config;
 
+import java.util.List;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -12,6 +15,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import com.example.security.JwtAuthenticationFilter;
 import com.example.security.RestSecurityErrorHandler;
@@ -31,7 +37,7 @@ public class SecurityConfig {
     public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http, IJwtService jwtService) throws Exception {
         RestSecurityErrorHandler errorHandler = new RestSecurityErrorHandler();
         return http
-                .securityMatcher("/api/**")
+                .securityMatcher("/api/**").cors(Customizer.withDefaults())
 
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
@@ -106,5 +112,21 @@ public class SecurityConfig {
                     .frameOptions(frame -> frame.sameOrigin()))
 
                 .build();
+    }
+
+    //Allowing front-end communicate with our back-end implementation, using OPTIONS as first call
+    @Bean 
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(
+            List.of("http://localhost:5173" , "http://localhost:8080") //url from Vite and Tomcat
+        );
+        config.setAllowedMethods(List.of("POST", "PUT", "DELETE", "GET", "OPTIONS"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/**", config);
+        return source;
+        
     }
 }
