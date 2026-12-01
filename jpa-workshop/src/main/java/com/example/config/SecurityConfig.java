@@ -11,6 +11,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -34,7 +35,7 @@ public class SecurityConfig {
 
     @Bean
     @Order(1)
-    public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http, IJwtService jwtService) throws Exception {
+    public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http, IJwtService jwtService, UserDetailsService userDetailsService) throws Exception {
         RestSecurityErrorHandler errorHandler = new RestSecurityErrorHandler();
         return http
                 .securityMatcher("/api/**").cors(Customizer.withDefaults())
@@ -66,7 +67,7 @@ public class SecurityConfig {
                     .authenticationEntryPoint(errorHandler)
                     .accessDeniedHandler(errorHandler))
 
-                .addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new JwtAuthenticationFilter(jwtService, userDetailsService), UsernamePasswordAuthenticationFilter.class)
 
                 .build();
     }
